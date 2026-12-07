@@ -1,0 +1,1239 @@
+{
+  "version": "0.3",
+  "templates": [
+    {
+      "id": "T1-01",
+      "title": "Toolbox Talk, Permit and Point-of-Work Check",
+      "tier": 1,
+      "evidence": "Observed briefing, permit ID, worker confirmation, field observation.",
+      "questions": [
+        [
+          "T1-01-Q01",
+          "Can the crew explain the task limits and the controls they each rely on?",
+          "BAR 2"
+        ],
+        [
+          "T1-01-Q02",
+          "Have changes since the briefing been raised and resolved?",
+          "BAR 2"
+        ],
+        [
+          "T1-01-Q03",
+          "Does the worksite match the briefing and the permit?",
+          "BAR 1"
+        ],
+        [
+          "T1-01-Q04",
+          "Is the current permit or procedure available to the work party?",
+          "BAR 2"
+        ],
+        [
+          "T1-01-Q05",
+          "Are the people responsible for the agreed controls identified?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "PTW",
+        "SWE"
+      ]
+    },
+    {
+      "id": "T1-04",
+      "title": "Handovers",
+      "tier": 1,
+      "evidence": "Handover log, sampled permits, incoming shift confirmation.",
+      "questions": [
+        [
+          "T1-04-Q01",
+          "Does the handover identify live work, isolations, inhibits and changes?",
+          "BAR 2"
+        ],
+        [
+          "T1-04-Q02",
+          "Did the incoming person confirm the status and unresolved restrictions?",
+          "BAR 2"
+        ],
+        [
+          "T1-04-Q03",
+          "Are restart or revalidation prerequisites recorded where applicable?",
+          "BAR 2"
+        ],
+        [
+          "T1-04-Q04",
+          "Are outstanding actions assigned to an incoming role?",
+          "BAR 2"
+        ],
+        [
+          "T1-04-Q05",
+          "Is the handover record dated and traceable to the shift?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "HO",
+        "PTW"
+      ]
+    },
+    {
+      "id": "T1-06",
+      "title": "Critical Control Verification",
+      "tier": 1,
+      "evidence": "Barrier ID, control standard, field observation.",
+      "questions": [
+        [
+          "T1-06-Q01",
+          "Is the control linked to the relevant hazard and performance requirement?",
+          "BAR 1"
+        ],
+        [
+          "T1-06-Q02",
+          "Can the reviewer demonstrate that it is available where needed?",
+          "BAR 1"
+        ],
+        [
+          "T1-06-Q03",
+          "Do workers know how to respond if the control becomes unavailable?",
+          "BAR 2"
+        ],
+        [
+          "T1-06-Q04",
+          "Does the observed control meet the applicable performance requirement?",
+          "BAR 1"
+        ],
+        [
+          "T1-06-Q05",
+          "Is the control status recorded against the correct job or equipment?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "SWE",
+        "IND"
+      ]
+    },
+    {
+      "id": "T1-07",
+      "title": "Mechanical Isolations",
+      "tier": 1,
+      "evidence": "Isolation certificate, annotated drawing, proof record.",
+      "questions": [
+        [
+          "T1-07-Q01",
+          "Do field identifiers match the approved isolation certificate and equipment boundary?",
+          "BAR 1"
+        ],
+        [
+          "T1-07-Q02",
+          "Is the required proof of isolation recorded and current for the task?",
+          "BAR 1"
+        ],
+        [
+          "T1-07-Q03",
+          "Are shared isolations and reinstatement restrictions visible in the records?",
+          "BAR 2"
+        ],
+        [
+          "T1-07-Q04",
+          "Have discrepancies between the approved boundary and the field condition been resolved through the approved process?",
+          "BAR 1"
+        ],
+        [
+          "T1-07-Q05",
+          "Can the work party identify which isolation certificate applies?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "ISO",
+        "PTW"
+      ]
+    },
+    {
+      "id": "T1-13",
+      "title": "Lifting, Hoisting and Rigging Operations",
+      "tier": 1,
+      "evidence": "Lift plan, equipment IDs, briefing and field observation.",
+      "questions": [
+        [
+          "T1-13-Q01",
+          "Does the approved lift plan match the load, equipment and conditions?",
+          "BAR 2"
+        ],
+        [
+          "T1-13-Q02",
+          "Are the required rigging checks and duty roles evidenced?",
+          "BAR 1"
+        ],
+        [
+          "T1-13-Q03",
+          "Are the load path, exclusion arrangements and stop criteria understood?",
+          "BAR 1"
+        ],
+        [
+          "T1-13-Q04",
+          "Is the equipment examined and within its relevant inspection status?",
+          "BAR 2"
+        ],
+        [
+          "T1-13-Q05",
+          "Are people clear of the defined restricted area during the lift?",
+          "BAR 1"
+        ]
+      ],
+      "references": [
+        "LIFT",
+        "SWE"
+      ]
+    },
+    {
+      "id": "T1-17",
+      "title": "Operating Integrity",
+      "tier": 1,
+      "evidence": "Operating log, limits, impairment record.",
+      "questions": [
+        [
+          "T1-17-Q01",
+          "Are current operating conditions within the authorised operating envelope?",
+          "BAR 1"
+        ],
+        [
+          "T1-17-Q02",
+          "Are relevant deviations or degraded barriers recorded and escalated?",
+          "BAR 2"
+        ],
+        [
+          "T1-17-Q03",
+          "Does the shift know the restrictions and what constitutes a change requiring review?",
+          "BAR 2"
+        ],
+        [
+          "T1-17-Q04",
+          "Is the identified safety-critical barrier available or covered by an authorised impairment arrangement?",
+          "BAR 1"
+        ],
+        [
+          "T1-17-Q05",
+          "Is the integrity issue traceable to a current equipment or defect record?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "OGI",
+        "IND"
+      ]
+    },
+    {
+      "id": "T1-20",
+      "title": "COMOPS / SIMOPS Interface Check",
+      "tier": 1,
+      "evidence": "SIMOPS matrix, permits, interface briefing.",
+      "questions": [
+        [
+          "T1-20-Q01",
+          "Are simultaneous activities and shared boundaries identified in the interface plan?",
+          "BAR 2"
+        ],
+        [
+          "T1-20-Q02",
+          "Do the responsible parties agree the communication and escalation arrangements?",
+          "BAR 2"
+        ],
+        [
+          "T1-20-Q03",
+          "Have changes to adjacent work been incorporated into the current plan?",
+          "BAR 2"
+        ],
+        [
+          "T1-20-Q04",
+          "Are specified critical controls for joint operations in place at the interface?",
+          "BAR 1"
+        ],
+        [
+          "T1-20-Q05",
+          "Have affected work parties acknowledged the current restrictions?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "COW",
+        "HO",
+        "SCR"
+      ]
+    },
+    {
+      "id": "T1-21",
+      "title": "Vessel and Contractor Mobilisation Readiness Check",
+      "tier": 1,
+      "evidence": "Mobilisation checklist, competence evidence, bridging document.",
+      "questions": [
+        [
+          "T1-21-Q01",
+          "Are agreed mobilisation prerequisites for people and equipment evidenced?",
+          "BAR 2"
+        ],
+        [
+          "T1-21-Q02",
+          "Have open interface actions been resolved or referred to the decision owner?",
+          "BAR 2"
+        ],
+        [
+          "T1-21-Q03",
+          "Do nominated contacts understand emergency roles and shore support arrangements?",
+          "BAR 2"
+        ],
+        [
+          "T1-21-Q04",
+          "Is the signed readiness decision available to the parties mobilising?",
+          "BAR 2"
+        ],
+        [
+          "T1-21-Q05",
+          "Do records confirm that required site or vessel induction was completed?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "CTR",
+        "OEERR",
+        "OGI"
+      ]
+    },
+    {
+      "id": "T1-22",
+      "title": "Site Emergency Readiness Check",
+      "tier": 1,
+      "evidence": "Emergency plan, duty roster, status or test records.",
+      "questions": [
+        [
+          "T1-22-Q01",
+          "Are the emergency roles and current instructions accessible to the team?",
+          "BAR 2"
+        ],
+        [
+          "T1-22-Q02",
+          "Are specified communications, alarm and muster arrangements available?",
+          "BAR 1"
+        ],
+        [
+          "T1-22-Q03",
+          "Are any impairments recorded with approved contingencies?",
+          "BAR 1"
+        ],
+        [
+          "T1-22-Q04",
+          "Are specified escape routes available for the current activity?",
+          "BAR 1"
+        ],
+        [
+          "T1-22-Q05",
+          "Can the duty team locate the current emergency contact list?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "FIRE",
+        "OEERR"
+      ]
+    },
+    {
+      "id": "T1-23",
+      "title": "Environmental Compliance",
+      "tier": 1,
+      "evidence": "Permit condition ID, monitoring record, escalation or reporting reference.",
+      "questions": [
+        [
+          "T1-23-Q01",
+          "Have the permit or consent conditions applicable to the activity and location been identified?",
+          "BAR 2"
+        ],
+        [
+          "T1-23-Q02",
+          "Do monitoring records and field controls support those conditions?",
+          "BAR 2"
+        ],
+        [
+          "T1-23-Q03",
+          "Have deviations or releases been escalated through the applicable process?",
+          "BAR 2"
+        ],
+        [
+          "T1-23-Q04",
+          "Are applicable environmental limits communicated to the people controlling the activity?",
+          "BAR 2"
+        ],
+        [
+          "T1-23-Q05",
+          "Are monitoring records traceable to the date and location of the work?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "ENV",
+        "REPORT"
+      ]
+    },
+    {
+      "id": "T2-01",
+      "title": "Control of Work and Permit Quality Sampling",
+      "tier": 2,
+      "evidence": "Population, sampled permit IDs, distribution and exceptions.",
+      "questions": [
+        [
+          "T2-01-Q01",
+          "Does the sample cover planned roles, shifts, permit types and high-risk tasks?",
+          "BAR 2"
+        ],
+        [
+          "T2-01-Q02",
+          "Do permit records, field observations and worker accounts support consistent application?",
+          "BAR 2"
+        ],
+        [
+          "T2-01-Q03",
+          "Are recurring defects identified and a subsequent sample defined to test improvement?",
+          "BAR 3"
+        ],
+        [
+          "T2-01-Q04",
+          "Do sampled records demonstrate that permit handback and suspension were applied as required?",
+          "BAR 2"
+        ],
+        [
+          "T2-01-Q05",
+          "Is the sample denominator recorded with the result?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "PTW",
+        "COW",
+        "IND"
+      ]
+    },
+    {
+      "id": "T2-02",
+      "title": "Leadership Field Engagement",
+      "tier": 2,
+      "evidence": "Anonymised conversations, observations, feedback and action trail.",
+      "questions": [
+        [
+          "T2-02-Q01",
+          "Can employees and contractors explain how they raise concerns and stop work?",
+          "BAR 2"
+        ],
+        [
+          "T2-02-Q02",
+          "Does the review document controls that workers find difficult to apply and the evidence for those concerns?",
+          "BAR 2"
+        ],
+        [
+          "T2-02-Q03",
+          "Has leadership responded to previous feedback and told the workforce what changed?",
+          "BAR 3"
+        ],
+        [
+          "T2-02-Q04",
+          "Does the visit include a direct observation of a control in use?",
+          "BAR 2"
+        ],
+        [
+          "T2-02-Q05",
+          "Are positive examples and learning opportunities recorded?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "OEPS",
+        "SWE",
+        "MG"
+      ]
+    },
+    {
+      "id": "T2-03",
+      "title": "Offshore Campaign and COMOPS Assurance Review",
+      "tier": 2,
+      "evidence": "Campaign plan, interface records, sampled changes and handovers.",
+      "questions": [
+        [
+          "T2-03-Q01",
+          "Are operator, vessel and contractor responsibilities aligned across sampled interfaces?",
+          "BAR 2"
+        ],
+        [
+          "T2-03-Q02",
+          "Did permit coordination and change control work across campaign phases and shifts?",
+          "BAR 2"
+        ],
+        [
+          "T2-03-Q03",
+          "Were shore support, emergency interfaces and open restrictions tested before critical activity?",
+          "BAR 2"
+        ],
+        [
+          "T2-03-Q04",
+          "Do sampled decisions show how conflicting activities were resolved?",
+          "BAR 2"
+        ],
+        [
+          "T2-03-Q05",
+          "Have material changes been reflected in the bridging arrangements?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "SCR",
+        "COW",
+        "HO",
+        "OEERR"
+      ]
+    },
+    {
+      "id": "T2-04",
+      "title": "Contractor and Supplier Assurance Review",
+      "tier": 2,
+      "evidence": "Contract obligations, mobilisation records, sampled work and actions.",
+      "questions": [
+        [
+          "T2-04-Q01",
+          "Were assurance and competence requirements defined before mobilisation?",
+          "BAR 2"
+        ],
+        [
+          "T2-04-Q02",
+          "Does sampled work show that contractor and subcontractor controls were applied?",
+          "BAR 2"
+        ],
+        [
+          "T2-04-Q03",
+          "Did repeat failures drive changes in oversight, selection or follow-up?",
+          "BAR 2"
+        ],
+        [
+          "T2-04-Q04",
+          "Is there evidence that nonconforming contractor work was escalated through the agreed route?",
+          "BAR 2"
+        ],
+        [
+          "T2-04-Q05",
+          "Is the supplier review supported by traceable evidence from the sample?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "CTR",
+        "MG",
+        "OEPS"
+      ]
+    },
+    {
+      "id": "T2-05",
+      "title": "Emergency Response and Drill Assurance Review",
+      "tier": 2,
+      "evidence": "Scenario, exercise timeline, observations, retest records.",
+      "questions": [
+        [
+          "T2-05-Q01",
+          "Did the exercise challenge the applicable credible scenario and performance criteria?",
+          "BAR 2"
+        ],
+        [
+          "T2-05-Q02",
+          "Were the relevant command, communications, muster and external interfaces tested?",
+          "BAR 2"
+        ],
+        [
+          "T2-05-Q03",
+          "Has a re-test verified the effectiveness of actions from previous exercises?",
+          "BAR 2"
+        ],
+        [
+          "T2-05-Q04",
+          "Were performance shortfalls assigned to an owner with a due date?",
+          "BAR 2"
+        ],
+        [
+          "T2-05-Q05",
+          "Did the drill record show performance against the scenario objectives?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "FIRE",
+        "OEERR",
+        "REPORT"
+      ]
+    },
+    {
+      "id": "T2-06",
+      "title": "Operational Risk and Change Review",
+      "tier": 2,
+      "evidence": "ORA and MoC sample, extensions, communications and close-out.",
+      "questions": [
+        [
+          "T2-06-Q01",
+          "Were sampled impairments or changes assessed and approved before implementation where required?",
+          "BAR 2"
+        ],
+        [
+          "T2-06-Q02",
+          "Did temporary controls remain effective through shifts and extensions?",
+          "BAR 2"
+        ],
+        [
+          "T2-06-Q03",
+          "Was the change closed with controlled updates or evidence of restored barriers?",
+          "BAR 2"
+        ],
+        [
+          "T2-06-Q04",
+          "Do sampled extensions show reapproval at the required level?",
+          "BAR 2"
+        ],
+        [
+          "T2-06-Q05",
+          "Were continued restrictions communicated to the affected parties?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "OGI",
+        "SCR",
+        "FS"
+      ]
+    },
+    {
+      "id": "T2-07",
+      "title": "Engineering and Design Assurance Review",
+      "tier": 2,
+      "evidence": "Design risk register, decision log, independent review and close-out.",
+      "questions": [
+        [
+          "T2-07-Q01",
+          "Do sampled decisions record design risk, applicable requirements and environmental considerations?",
+          "BAR 2"
+        ],
+        [
+          "T2-07-Q02",
+          "Were residual risks and operating assumptions transferred to the appropriate parties?",
+          "BAR 2"
+        ],
+        [
+          "T2-07-Q03",
+          "Was action closure verified against revised deliverables or evidence?",
+          "BAR 2"
+        ],
+        [
+          "T2-07-Q04",
+          "Are technical deviations traceable to approval by the designated authority?",
+          "BAR 2"
+        ],
+        [
+          "T2-07-Q05",
+          "Is independent review evidenced where the design plan requires it?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "MG",
+        "SCR",
+        "ENV",
+        "OEPS"
+      ]
+    },
+    {
+      "id": "T2-08",
+      "title": "IMS, Environmental and Compliance Assurance Review",
+      "tier": 2,
+      "evidence": "Obligation register, aspects register, samples and evaluation records.",
+      "questions": [
+        [
+          "T2-08-Q01",
+          "Can sampled controls be traced to applicable obligations and controlled criteria?",
+          "BAR 2"
+        ],
+        [
+          "T2-08-Q02",
+          "Do normal, abnormal and emergency arrangements work in practice for the selected scope?",
+          "BAR 2"
+        ],
+        [
+          "T2-08-Q03",
+          "Are failures recorded, assigned and verified after close-out?",
+          "BAR 2"
+        ],
+        [
+          "T2-08-Q04",
+          "Were permit or legal obligation changes reflected in the sampled controls?",
+          "BAR 2"
+        ],
+        [
+          "T2-08-Q05",
+          "Are positive findings and opportunities for improvement captured?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "MG",
+        "ENV",
+        "REPORT"
+      ]
+    },
+    {
+      "id": "T2-09",
+      "title": "Action Close-out and Effectiveness Review",
+      "tier": 2,
+      "evidence": "Finding and cause, implementation record, repeat sample.",
+      "questions": [
+        [
+          "T2-09-Q01",
+          "Does the action address the cause or failed control identified in the original finding?",
+          "BAR 2"
+        ],
+        [
+          "T2-09-Q02",
+          "Does implementation evidence show what changed and where?",
+          "BAR 2"
+        ],
+        [
+          "T2-09-Q03",
+          "Does follow-up evidence demonstrate effectiveness or justify reopening?",
+          "BAR 2"
+        ],
+        [
+          "T2-09-Q04",
+          "Are overdue high-risk actions escalated in line with the agreed criteria?",
+          "BAR 2"
+        ],
+        [
+          "T2-09-Q05",
+          "Does the close-out record identify the person who verified the evidence?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "INV",
+        "MG",
+        "IND"
+      ]
+    },
+    {
+      "id": "T2-10",
+      "title": "Process Safety Barrier Performance Sampling",
+      "tier": 2,
+      "evidence": "Barrier IDs, performance standards, test and maintenance sample, impairment register, repeat-failure trend.",
+      "questions": [
+        [
+          "T2-10-Q01",
+          "Does the sample cover the barriers that protect against the selected major accident scenarios?",
+          "BAR 2"
+        ],
+        [
+          "T2-10-Q02",
+          "Do sampled inspection, maintenance and functional test records show that the barriers met their performance standards?",
+          "BAR 1"
+        ],
+        [
+          "T2-10-Q03",
+          "Do impairment and repeat-failure records show where recovery or further assurance is needed?",
+          "BAR 2"
+        ],
+        [
+          "T2-10-Q04",
+          "Were overdue tests and evidence gaps assessed against the assurance plan?",
+          "BAR 2"
+        ],
+        [
+          "T2-10-Q05",
+          "Were recurring defects escalated to the barrier owner?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "SCR",
+        "IND",
+        "OGI",
+        "OEPS"
+      ]
+    },
+    {
+      "id": "T3-01",
+      "title": "Operational Assurance Programme Review",
+      "tier": 3,
+      "evidence": "Assurance plan and delivery data, repeated findings, decision log.",
+      "questions": [
+        [
+          "T3-01-Q01",
+          "Does assurance coverage match the principal operational risks and vulnerable barriers?",
+          "BAR 2"
+        ],
+        [
+          "T3-01-Q02",
+          "Are evidence gaps, repeat failures and limitations in assurance independence identified?",
+          "BAR 2"
+        ],
+        [
+          "T3-01-Q03",
+          "Are required changes to programme coverage, resources or escalation approved?",
+          "BAR 2"
+        ],
+        [
+          "T3-01-Q04",
+          "Are leading and lagging measures reviewed against agreed thresholds?",
+          "BAR 2"
+        ],
+        [
+          "T3-01-Q05",
+          "Are programme changes recorded with an owner and review date?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "MG",
+        "OEPS",
+        "IND"
+      ]
+    },
+    {
+      "id": "T3-02",
+      "title": "Major Accident Hazard and Barrier Assurance Review",
+      "tier": 3,
+      "evidence": "Bow-ties, performance standards, impairment trend and verification findings.",
+      "questions": [
+        [
+          "T3-02-Q01",
+          "Do barrier trends and independent verification evidence support the claimed level of control?",
+          "BAR 1"
+        ],
+        [
+          "T3-02-Q02",
+          "Does the review identify impairments, repeat failures and dependencies that could affect multiple barriers?",
+          "BAR 2"
+        ],
+        [
+          "T3-02-Q03",
+          "Are required interventions agreed with a method to verify recovery?",
+          "BAR 2"
+        ],
+        [
+          "T3-02-Q04",
+          "Are overdue verification findings and barrier impairments visible to leadership?",
+          "BAR 2"
+        ],
+        [
+          "T3-02-Q05",
+          "Is there a defined trigger for escalating adverse barrier trends?",
+          "BAR 2"
+        ]
+      ],
+      "references": [
+        "SCR",
+        "OEPS",
+        "IND",
+        "OGI"
+      ]
+    },
+    {
+      "id": "T3-03",
+      "title": "Corporate Risk and Control Effectiveness Review",
+      "tier": 3,
+      "evidence": "Risk register, control assessments, action evidence and SMT record.",
+      "questions": [
+        [
+          "T3-03-Q01",
+          "Does the review identify changes to principal risks and evidence the current residual risk?",
+          "BAR 2"
+        ],
+        [
+          "T3-03-Q02",
+          "Are gaps or uncertainties in control effectiveness recorded with a named control owner?",
+          "BAR 2"
+        ],
+        [
+          "T3-03-Q03",
+          "Are required decisions recorded with an accountable owner and review arrangements?",
+          "BAR 2"
+        ],
+        [
+          "T3-03-Q04",
+          "Are decisions on residual risk taken at the appropriate delegated level?",
+          "BAR 2"
+        ],
+        [
+          "T3-03-Q05",
+          "Are changes to risk ratings traceable to the evidence reviewed?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "MG",
+        "OEPS",
+        "IND"
+      ]
+    },
+    {
+      "id": "T3-04",
+      "title": "Contractor and Offshore Operating Model Review",
+      "tier": 3,
+      "evidence": "Cross-project results, bridging arrangements, supplier data and decisions.",
+      "questions": [
+        [
+          "T3-04-Q01",
+          "Do cross-project results show recurring weaknesses in commercial or operational interfaces?",
+          "BAR 2"
+        ],
+        [
+          "T3-04-Q02",
+          "Are accountability, competence and shore support adequate for the contractor risk profile?",
+          "BAR 2"
+        ],
+        [
+          "T3-04-Q03",
+          "Are required changes to contract requirements, resources or governance approved?",
+          "BAR 2"
+        ],
+        [
+          "T3-04-Q04",
+          "Has leadership reviewed resource and competence gaps at key interfaces?",
+          "BAR 2"
+        ],
+        [
+          "T3-04-Q05",
+          "Are decisions communicated to the accountable project and contractor leads?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "CTR",
+        "SCR",
+        "OEPS",
+        "OEERR"
+      ]
+    },
+    {
+      "id": "T3-05",
+      "title": "IMS Management Review",
+      "tier": 3,
+      "evidence": "Objectives, audit and compliance summaries, worker feedback, minutes.",
+      "questions": [
+        [
+          "T3-05-Q01",
+          "Is system effectiveness evaluated using performance, audit, compliance and workforce evidence?",
+          "BAR 2"
+        ],
+        [
+          "T3-05-Q02",
+          "Are objectives, changes or emerging risks requiring leadership attention identified?",
+          "BAR 2"
+        ],
+        [
+          "T3-05-Q03",
+          "Are improvement, resource and follow-up decisions recorded?",
+          "BAR 2"
+        ],
+        [
+          "T3-05-Q04",
+          "Has the review checked the effectiveness of actions from the previous review?",
+          "BAR 2"
+        ],
+        [
+          "T3-05-Q05",
+          "Are decisions and resource commitments captured in the review record?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "MG",
+        "ENV",
+        "INV"
+      ]
+    },
+    {
+      "id": "T3-06",
+      "title": "Safety Culture and Organisational Learning Review",
+      "tier": 3,
+      "evidence": "Maturity results, anonymised feedback, lesson tracking and decision record.",
+      "questions": [
+        [
+          "T3-06-Q01",
+          "Does the review use workforce feedback, PREVENT and PULSE to assess speaking up and practical control use?",
+          "BAR 3"
+        ],
+        [
+          "T3-06-Q02",
+          "Is there evidence that lessons from internal and external events have been implemented and tested?",
+          "BAR 2"
+        ],
+        [
+          "T3-06-Q03",
+          "Are leadership actions assigned with measures of effectiveness?",
+          "BAR 2"
+        ],
+        [
+          "T3-06-Q04",
+          "Does leadership review whether workers receive feedback on reported issues?",
+          "BAR 2"
+        ],
+        [
+          "T3-06-Q05",
+          "Are learning actions linked to the event, feedback or maturity evidence that prompted them?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "OEPS",
+        "INV",
+        "MG"
+      ]
+    },
+    {
+      "id": "T3-07",
+      "title": "Control of Work System Review",
+      "tier": 3,
+      "evidence": "Tier 1 control evidence, Tier 2 sampling, trend by location, leadership decision.",
+      "questions": [
+        [
+          "T3-07-Q01",
+          "Does the combination of sampling and field evidence show where the permit system is failing?",
+          "BAR 2"
+        ],
+        [
+          "T3-07-Q02",
+          "Are assurance gaps by site, work type or shift identified and assessed for consequence?",
+          "BAR 2"
+        ],
+        [
+          "T3-07-Q03",
+          "Are required changes to standards, competence, resources or assurance approved with an effectiveness check?",
+          "BAR 2"
+        ],
+        [
+          "T3-07-Q04",
+          "Has leadership reviewed critical permit-control failures separately from the overall conformance percentage?",
+          "BAR 2"
+        ],
+        [
+          "T3-07-Q05",
+          "Are the results of previous system interventions visible in the review?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "PTW",
+        "COW",
+        "OEPS",
+        "IND"
+      ]
+    },
+    {
+      "id": "T3-08",
+      "title": "Emergency Preparedness and Resilience Review",
+      "tier": 3,
+      "evidence": "Scenario coverage, exercise evidence, capability gaps, decision and retest date.",
+      "questions": [
+        [
+          "T3-08-Q01",
+          "Do exercises, real events and readiness checks give confidence across the credible scenarios?",
+          "BAR 2"
+        ],
+        [
+          "T3-08-Q02",
+          "Are dependencies on shore support, rescue or pollution response covered by tested arrangements where applicable?",
+          "BAR 2"
+        ],
+        [
+          "T3-08-Q03",
+          "Are required investment, interface or exercise changes approved with a readiness retest date?",
+          "BAR 2"
+        ],
+        [
+          "T3-08-Q04",
+          "Has leadership reviewed the status of actions from significant exercises or actual events?",
+          "BAR 2"
+        ],
+        [
+          "T3-08-Q05",
+          "Are programme decisions traceable to the scenario or capability gap reviewed?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "FIRE",
+        "OEERR",
+        "REPORT",
+        "OEPS"
+      ]
+    },
+    {
+      "id": "T3-09",
+      "title": "Environmental Compliance and Performance Review",
+      "tier": 3,
+      "evidence": "Compliance evaluations, monitoring trends, permit deviations, spills and releases, decisions and review dates.",
+      "questions": [
+        [
+          "T3-09-Q01",
+          "Does the review identify relevant permit conditions, environmental risks and objectives with adverse trends or evidence gaps?",
+          "BAR 2"
+        ],
+        [
+          "T3-09-Q02",
+          "Does the review use monitoring, incident investigations and repeat deviations to assess environmental control effectiveness?",
+          "BAR 2"
+        ],
+        [
+          "T3-09-Q03",
+          "Are required changes to controls, resources or oversight approved with a date to review effectiveness?",
+          "BAR 2"
+        ],
+        [
+          "T3-09-Q04",
+          "Has leadership reviewed material changes to obligations relevant to the operating portfolio?",
+          "BAR 2"
+        ],
+        [
+          "T3-09-Q05",
+          "Are environmental decisions linked to a measure and review date?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "ENV",
+        "REPORT",
+        "MG"
+      ]
+    },
+    {
+      "id": "T3-10",
+      "title": "Engineering Assurance and Asset Integrity Governance Review",
+      "tier": 3,
+      "evidence": "Design decision records, integrity trends, verification findings, action backlog and investment decisions.",
+      "questions": [
+        [
+          "T3-10-Q01",
+          "Does leadership use design assurance findings, integrity trends and verification evidence to assess current and emerging risks?",
+          "BAR 2"
+        ],
+        [
+          "T3-10-Q02",
+          "Are recurring deviations, changes and overdue interventions identified for leadership decision?",
+          "BAR 2"
+        ],
+        [
+          "T3-10-Q03",
+          "Are required investment, technical authority or assurance changes approved with measures of impact?",
+          "BAR 2"
+        ],
+        [
+          "T3-10-Q04",
+          "Are unresolved integrity and design risks escalated to the appropriate technical and leadership authorities?",
+          "BAR 2"
+        ],
+        [
+          "T3-10-Q05",
+          "Are approved decisions reflected in the forward assurance plan?",
+          "BAR 3"
+        ]
+      ],
+      "references": [
+        "SCR",
+        "OGI",
+        "IND",
+        "OEPS"
+      ]
+    }
+  ],
+  "sources": {
+    "PTW": [
+      "HSE HSG250 — Permit-to-work systems",
+      "https://www.hse.gov.uk/pUbns/books/hsg250.htm"
+    ],
+    "ISO": [
+      "HSE HSG253 — Safe isolation of plant and equipment",
+      "https://www.hse.gov.uk/pubns/priced/hsg253.pdf"
+    ],
+    "IND": [
+      "HSE HSG254 — Developing process safety indicators",
+      "https://books.hse.gov.uk/gempdf/hsg254.pdf"
+    ],
+    "MG": [
+      "HSE HSG65 — Managing for health and safety",
+      "https://www.hse.gov.uk/PuBns/books/hsg65.htm"
+    ],
+    "INV": [
+      "HSE HSG245 — Investigating accidents and incidents",
+      "https://www.hse.gov.uk/pubns/books/hsg245.htm"
+    ],
+    "CTR": [
+      "HSE HSG159 — Managing contractors",
+      "https://www.hse.gov.uk/pubns/books/hsg159.htm?ae_global_templates=multi-step-home-page"
+    ],
+    "COW": [
+      "HSE Offshore Control of Work inspection guide",
+      "https://www.hse.gov.uk/offshore/assets/docs/ed-control-of-work.pdf"
+    ],
+    "OGI": [
+      "HSE offshore inspection guides — select the guide applicable to the system under review",
+      "https://www.hse.gov.uk/offshore/inspection.htm"
+    ],
+    "FS": [
+      "HSE Offshore Functional Safety inspection guide",
+      "https://www.hse.gov.uk/offshore/assets/docs/functional-safety-inspection-guide.pdf"
+    ],
+    "HO": [
+      "HSE Human Factors — Shift handover",
+      "https://www.hse.gov.uk/humanfactors/topics/shift-handover.htm"
+    ],
+    "FIRE": [
+      "HSE L65 — Offshore fire, explosion and emergency response (PFEER ACOP and guidance)",
+      "https://www.hse.gov.uk/PuBns/books/l65.htm"
+    ],
+    "SCR": [
+      "HSE L154 — Offshore Safety Case Regulations 2015 guidance",
+      "https://www.hse.gov.uk/pubns/books/l154.htm"
+    ],
+    "MED": [
+      "HSE L123 — Offshore health care and first aid",
+      "https://www.hse.gov.uk/pubnS/books/l123.htm"
+    ],
+    "LIFT": [
+      "HSE L113 — Safe use of lifting equipment (LOLER ACOP and guidance)",
+      "https://www.hse.gov.uk/pubns/priced/l113.pdf"
+    ],
+    "CS": [
+      "HSE L101 — Safe work in confined spaces",
+      "https://www.hse.gov.uk/pubns/books/l101.htm"
+    ],
+    "WAH": [
+      "HSE INDG401 — Working at height",
+      "https://www.hse.gov.uk/PuBns/indg401.htm"
+    ],
+    "COS": [
+      "HSE Offshore COSHH Essentials",
+      "https://www.hse.gov.uk/coshh/industry/offshore.htm"
+    ],
+    "ZONE": [
+      "HSE INDG189 — Offshore safety zones",
+      "https://www.hse.gov.uk/pubns/indg189.pdf"
+    ],
+    "ENV": [
+      "OPRED offshore environmental legislation and guidance",
+      "https://www.gov.uk/guidance/oil-and-gas-offshore-environmental-legislation"
+    ],
+    "REPORT": [
+      "OPRED environmental incident reporting and PON1 guidance",
+      "https://www.gov.uk/guidance/oil-and-gas-environmental-alerts-and-incident-reporting"
+    ],
+    "SWE": [
+      "Step Change in Safety — Safe Working Essentials",
+      "https://www.stepchangeinsafety.com/resources/safe-working-essentials-guidance-document/"
+    ],
+    "OEPS": [
+      "OEUK — Principles of Process Safety Leadership for the offshore UKCS energy industry",
+      "https://oeuk.org.uk/wp-content/uploads/2023/03/Principles-of-Process-Safety-Leadership-1.pdf"
+    ],
+    "OEERR": [
+      "OEUK — Management of Emergency Response for Offshore Installations, Issue 4 (public publication listing)",
+      "https://oeuk.org.uk/product/management-of-emergency-response-for-offshore-installations-issue-4/"
+    ]
+  }
+}

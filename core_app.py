@@ -9,6 +9,7 @@ except ImportError:
     psycopg = None
 from datetime import date, datetime
 from scoring import score_responses, validate_responses
+from operational_assurance import render_assurance_templates
 from kpi_rules import reporting_weeks, presentation_visit_status, audit_conformance, checklist_conformance, permit_auditor_role, permit_sample_category, tbt_auditor_role, rag_status, leadership_status, leadership_kpi_breakdown, checklist_nonconformance, site_visit_status, weekly_coverage, completion_percentage, reporting_period_rows, format_percentage
 
 BASE = Path(__file__).parent
@@ -66,7 +67,7 @@ class DatabaseConnection:
         self.connection.close()
 
 
-st.set_page_config(page_title="PDi Demo V2 - Control of Work Assurance", page_icon="🔒", layout="wide")
+st.set_page_config(page_title="PDi VERIFY - Operational Assurance", page_icon="🔒", layout="wide")
 st.markdown("""
 <style>
 .block-container{max-width:1450px;min-width:0;box-sizing:border-box;padding-top:1.5rem;padding-bottom:3rem}
@@ -746,7 +747,7 @@ def dashboard():
 
     global DB, DATABASE_URL, _SCHEMA_READY
     demo_mode=True
-    all_a=[a for a in audits() if not a["audit_id"].startswith("DEMO-") and not a["metadata"].get("demo") and not a["metadata"].get("uat_sample")]
+    all_a=[a for a in audits() if not a["audit_id"].startswith("DEMO-") and not a["metadata"].get("demo") and not a["metadata"].get("uat_sample") and not a["metadata"].get("template_id")]
     with st.container(border=True,key="reporting-filters"):
         c1,c2,c3=st.columns([1,1,1.3])
         current_month=date.today().replace(day=1)
@@ -1298,12 +1299,14 @@ if demo_audits.SCENARIO != "full-months-2026-jan-oct-v4":
     importlib.reload(demo_audits)
 demo_audits.prepare(db, DATA, SITE_GROUPS)
 st.sidebar.markdown("### PDi | VERIFY")
-st.sidebar.caption("Control of Work assurance · Demo")
+st.sidebar.caption("Operational assurance · Demo")
 with st.sidebar.expander("About this demonstration"):
     st.write("All sites, people, audits and incidents are fictional. Sample KPI targets and BAR classifications require client agreement before operational use. Failed checks are deliberately concentrated in a minority of audits to demonstrate question and whole-audit conformance around 75–83%. Data is temporary and isolated for this session.")
-page=st.sidebar.radio("Navigation",["Dashboard","Toolbox Talk / Permit / POP","Permit Quality","Leadership Engagement","Submitted Audits","Dashboard Export"],label_visibility="collapsed")
+page=st.sidebar.radio("Navigation",["Dashboard","Assurance Templates","Toolbox Talk / Permit / POP","Permit Quality","Leadership Engagement","Submitted Audits","Dashboard Export"],label_visibility="collapsed")
 
 if page=="Dashboard": dashboard()
+elif page=="Assurance Templates":
+    render_assurance_templates(banner, purpose, questions, question_values, save_audit)
 elif page=="Permit Quality":
     banner("SELF VERIFICATION - LEVEL 4 MONITORING","Control of Work: Permit Quality")
     c1,c2,c3,c4=st.columns([1.5,1.2,1.2,1]); c1.selectbox("SITE / INSTALLATION:",["Select..."]+ASSET_GROUPS,key="permit-site"); c2.text_input("TEAM:",key="permit-team"); c3.date_input("DATE OF AUDIT:",date.today(),key="permit-date"); c4.checkbox("New WCC",key="permit-new")
@@ -1356,6 +1359,7 @@ elif page=="Leadership Engagement":
 elif page=="Submitted Audits":
     st.header("Submitted Audits"); aa=audits(); rm=role_maps()
     def submitted_role(a):
+        if a["metadata"].get("template_id"): return a["metadata"].get("auditor_role") or "—"
         if a["form_name"]=="Control of Work: Permit Quality":return permit_auditor_role(a,rm["permit"])
         if "Toolbox Talk" in a["form_name"]:return tbt_auditor_role(a,rm["tbt"])
         if "Leadership Engagement" in a["form_name"]:return a["metadata"].get("leadership_role") or rm["lead"].get(a["auditor"],"Unconfirmed")
@@ -1378,8 +1382,8 @@ else:
     st.header("Dashboard Export")
     st.caption("Download all audit question responses in this demo session, including comments and actions. Dashboard filters apply to dashboard views, not this full-session export.")
     flat=[]
-    for a in (x for x in audits() if not x["audit_id"].startswith("DEMO-") and not x["metadata"].get("demo")):
-        for r in a["responses"]:flat.append({"Audit ID":a["audit_id"],"Submitted At":a["submitted_at"],"Form":a["form_name"],"Audit Date":a["audit_date"],"Site / Installation":a["site"],"Auditor":a["auditor"],"Reference":a["reference"],"Section":r.get("section",""),"Question Ref":r.get("item",""),"BAR Rating":r.get("bar_rating",""),"Question":r.get("question",""),"Response":r.get("response",""),"Comments / Evidence":r.get("comments_evidence",""),"SMART Action":r.get("smart_action",""),"Action Owner":r.get("action_owner",""),"Action Due Date":r.get("action_due_date",""),"Immediate Safety Action":r.get("immediate_action",""),"Question-based Result":a["summary"]})
+    for a in (x for x in reversed(audits()) if not x["audit_id"].startswith("DEMO-") and not x["metadata"].get("demo")):
+        for r in a["responses"]:flat.append({"Audit ID":a["audit_id"],"Submitted At":a["submitted_at"],"Form":a["form_name"],"Assurance Tier":str(a["metadata"].get("assurance_tier","")),"Template ID":a["metadata"].get("template_id",""),"Template Version":a["metadata"].get("question_version",""),"Audit Date":a["audit_date"],"Site / Installation":a["site"],"Auditor":a["auditor"],"Reference":a["reference"],"Section":r.get("section",""),"Question Ref":r.get("item",""),"BAR Rating":r.get("bar_rating",""),"Question":r.get("question",""),"Response":r.get("response",""),"Comments / Evidence":r.get("comments_evidence",""),"SMART Action":r.get("smart_action",""),"Action Owner":r.get("action_owner",""),"Action Due Date":r.get("action_due_date",""),"Immediate Safety Action":r.get("immediate_action",""),"Question-based Result":a["summary"]})
     if flat:
         df=pd.DataFrame(flat); st.dataframe(df.head(100),use_container_width=True,hide_index=True); st.download_button("Download dashboard-ready CSV",df.to_csv(index=False).encode("utf-8-sig"),"Operational_Assurance_Export.csv","text/csv",use_container_width=True)
     else:st.info("Submit a test audit first.")
