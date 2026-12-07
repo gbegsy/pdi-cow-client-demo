@@ -7,6 +7,66 @@ import streamlit as st
 
 from operational_assurance import CATALOGUE, TIERS
 
+DASHBOARD_STYLE = """
+<style>
+.st-key-verify_leadership {
+    --verify-ink: #122d43;
+    --verify-muted: #496277;
+    --verify-line: #d7e2eb;
+    --verify-teal: #0c746b;
+}
+.st-key-verify_leadership .oa-banner {
+    background: linear-gradient(115deg, #132d48 10%, #124e60 100%);
+    border: 1px solid #214961;
+    border-radius: 18px;
+    box-shadow: 0 10px 24px #102e431a;
+    min-height: 110px;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 12px 26px;
+}
+.st-key-verify_leadership .oa-banner strong { border-right: 1px solid #ffffff45; }
+.st-key-verify_leadership .oa-banner .oa-title { color: #ffffff; }
+.st-key-verify_leadership h3 { color: var(--verify-ink); letter-spacing: -.02em; }
+.st-key-verify_leadership [data-testid="stVerticalBlockBorderWrapper"],
+.st-key-verify_leadership [data-testid="stVerticalBlock"][border="true"],
+.st-key-verify_leadership [data-testid="stDataFrame"] {
+    border-color: var(--verify-line);
+    border-radius: 13px;
+}
+.st-key-verify_leadership [class*="st-key-lead_tier_"],
+.st-key-verify_leadership [class*="st-key-lead_kpi_"],
+.st-key-verify_leadership .st-key-lead_filters {
+    background: #ffffff;
+    border-radius: 13px;
+}
+.st-key-verify_leadership [class*="st-key-lead_tier_"] {
+    border-top: 3px solid var(--verify-teal);
+}
+.st-key-verify_leadership .st-key-lead_tier_2 { border-top-color: #3570a4; }
+.st-key-verify_leadership .st-key-lead_tier_3 { border-top-color: #66539a; }
+.st-key-verify_leadership [class*="st-key-lead_kpi_"] [data-testid="stMetric"] {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+}
+.st-key-verify_leadership [data-testid="stMetricValue"] { color: var(--verify-ink); }
+.st-key-verify_leadership [data-testid="stAlert"] > div { border-radius: 10px; }
+.st-key-verify_leadership [data-testid="stExpander"] details {
+    background: #ffffff;
+    border: 1px solid var(--verify-line);
+    border-radius: 13px;
+}
+.st-key-verify_leadership [data-testid="stExpander"] summary { background: #eef6f7; }
+.st-key-verify_leadership [data-testid="stCaptionContainer"] { color: var(--verify-muted); }
+@media (max-width: 680px) {
+    .st-key-verify_leadership .oa-banner { flex-wrap: wrap; gap: 0; padding: 12px 18px; }
+    .st-key-verify_leadership .oa-banner strong { border-right: 0; }
+}
+</style>
+"""
+
 
 def example_audits():
     """Fictional scenarios, kept outside the submission register."""
@@ -156,6 +216,7 @@ def render_case_walkthrough(rows):
 def render_tier_summary(rows):
     st.subheader("Leadership summary by tier")
     for column, (tier, (name, _)) in zip(st.columns(3), TIERS.items()):
+        column = column.container(border=True, key=f"lead_tier_{tier}")
         audits = [audit for audit in rows if audit["metadata"]["assurance_tier"] == tier]
         counts, findings, repeats = measure(audits)
         column.markdown(f"**Tier {tier} · {name}**")
@@ -178,12 +239,19 @@ def render_tier_summary(rows):
 
 
 def render_operational_dashboard(banner, audits):
+    with st.container(key="verify_leadership"):
+        st.markdown(DASHBOARD_STYLE, unsafe_allow_html=True)
+        render_leadership_content(banner, audits)
+
+
+def render_leadership_content(banner, audits):
     banner("Operational Assurance", "Leadership review")
     submitted = [
         audit for audit in audits
         if audit["metadata"].get("template_id") and audit["metadata"].get("assurance_tier") in TIERS
     ]
-    left, middle, right = st.columns(3)
+    filters = st.container(border=True, key="lead_filters")
+    left, middle, right = filters.columns(3)
     source = left.selectbox(
         "Data source", ["Illustrative demo", "This session's submissions"],
         index=1 if submitted else 0, key="oa-dashboard-source",
@@ -226,9 +294,10 @@ def render_operational_dashboard(banner, audits):
     if missing_tiers:
         st.caption("Tiers without scored evidence · " + ", ".join(missing_tiers))
 
-    render_tier_summary(rows)
-
-    coverage, critical, recurrence, action = st.columns(4)
+    coverage, critical, recurrence, action = [
+        column.container(border=True, key=f"lead_kpi_{index}")
+        for index, column in enumerate(st.columns(4), 1)
+    ]
     coverage.metric("Templates sampled", f'{counts["templates"]} / {len(CATALOGUE["templates"])}')
     coverage.caption(f'{counts["audits"]} records · {counts["scored_audits"]} with scored evidence')
     critical.metric("Critical findings · BAR 1", counts["BAR 1"])
@@ -237,6 +306,8 @@ def render_operational_dashboard(banner, audits):
     recurrence.caption("Same template, version and question in at least two audits")
     action.metric("Findings with assigned actions", rate(counts["actions"], counts["No"]))
     action.caption(f'{counts["actions"]} / {counts["No"]} findings with action, owner and due date')
+
+    render_tier_summary(rows)
 
     if source == "Illustrative demo":
         render_case_walkthrough(rows)
