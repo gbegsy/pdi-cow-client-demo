@@ -10,6 +10,7 @@ except ImportError:
 from datetime import date, datetime
 from scoring import score_responses, validate_responses
 from operational_assurance import render_assurance_templates
+from operational_dashboard import render_operational_dashboard
 from kpi_rules import reporting_weeks, presentation_visit_status, audit_conformance, checklist_conformance, permit_auditor_role, permit_sample_category, tbt_auditor_role, rag_status, leadership_status, leadership_kpi_breakdown, checklist_nonconformance, site_visit_status, weekly_coverage, completion_percentage, reporting_period_rows, format_percentage
 
 BASE = Path(__file__).parent
@@ -1302,9 +1303,10 @@ st.sidebar.markdown("### PDi | VERIFY")
 st.sidebar.caption("Operational assurance · Demo")
 with st.sidebar.expander("About this demonstration"):
     st.write("All sites, people, audits and incidents are fictional. Sample KPI targets and BAR classifications require client agreement before operational use. Failed checks are deliberately concentrated in a minority of audits to demonstrate question and whole-audit conformance around 75–83%. Data is temporary and isolated for this session.")
-page=st.sidebar.radio("Navigation",["Dashboard","Assurance Templates","Toolbox Talk / Permit / POP","Permit Quality","Leadership Engagement","Submitted Audits","Dashboard Export"],label_visibility="collapsed")
+page=st.sidebar.radio("Navigation",["Dashboard","Assurance Templates","Toolbox Talk / Permit / POP","Permit Quality","Leadership Engagement","Submitted Audits","Dashboard Export","Control of Work Dashboard"],label_visibility="collapsed")
 
-if page=="Dashboard": dashboard()
+if page=="Dashboard": render_operational_dashboard(banner, audits())
+elif page=="Control of Work Dashboard": dashboard()
 elif page=="Assurance Templates":
     render_assurance_templates(banner, purpose, questions, question_values, save_audit)
 elif page=="Permit Quality":
