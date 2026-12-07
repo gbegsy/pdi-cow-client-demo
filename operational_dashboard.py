@@ -6,6 +6,7 @@ from datetime import date
 import streamlit as st
 
 from operational_assurance import CATALOGUE, TIERS
+from scoring import score_responses
 
 DASHBOARD_STYLE = """
 <style>
@@ -50,6 +51,18 @@ DASHBOARD_STYLE = """
     border: 0;
     box-shadow: none;
     padding: 0;
+}
+.st-key-verify_leadership [class*="st-key-lead_action_"] [data-testid="stMetric"] {
+    border-left: 3px solid #7693aa;
+    min-height: 82px;
+}
+.st-key-verify_leadership .st-key-lead_action_1 [data-testid="stMetric"] { border-left-color: #a16a18; }
+.st-key-verify_leadership .st-key-lead_action_2 [data-testid="stMetric"] { border-left-color: #0c746b; }
+.st-key-verify_leadership .st-key-lead_action_3 [data-testid="stMetric"] { border-left-color: #a33a41; }
+.st-key-verify_leadership [data-testid="stTabs"] [role="tablist"] {
+    background: #eaf2f6;
+    border-radius: 10px;
+    padding: 2px 8px;
 }
 .st-key-verify_leadership [data-testid="stMetricValue"] { color: var(--verify-ink); }
 .st-key-verify_leadership [data-testid="stAlert"] > div { border-radius: 10px; }
@@ -140,6 +153,21 @@ def example_audits():
                 success_measure="Trace each sampled result to the relevant condition and monitoring record",
                 linked_records="EXAMPLE-13",
             )
+        roles = {
+            1: "Site Controller", 2: "Site Controller", 3: "Process Safety Adviser",
+            4: "Asset Manager", 5: "Operations Supervisor", 6: "Assurance Lead",
+            7: "Head of HSE", 8: "Operations Supervisor", 9: "Site Controller",
+            10: "Assurance Lead", 11: "Assurance Lead", 12: "Asset Manager",
+            13: "Environmental Adviser", 14: "Operations Supervisor", 15: "Assurance Lead",
+            16: "Head of HSE",
+        }
+        metadata["auditor_role"] = roles[index]
+        if failed_bar:
+            finding["action_status"] = "Closed" if index in (8, 14) else "Open"
+            if index == 8:
+                finding["closure_evidence"] = "Revised interface plan and rebrief attendance checked in the exercise."
+            if index == 14:
+                finding["closure_evidence"] = "Replacement handover record checked against the shift log."
         if index == 3:
             metadata["linked_records"] = "EXAMPLE-01, EXAMPLE-02"
         if index == 4:
@@ -238,6 +266,81 @@ def render_tier_summary(rows):
             column.write(f"{len(decisions)} leadership decisions recorded. {passed} recorded review dates have passed.")
 
 
+def action_status(response):
+    if not str(response.get("smart_action") or "").strip():
+        return "No action recorded"
+    status = response.get("action_status")
+    if status == "Closed" and str(response.get("closure_evidence") or "").strip():
+        return "Closed"
+    if status == "Open":
+        return "Open"
+    return "Status unrecorded"
+
+
+def audit_rating(audit):
+    result = score_responses(audit["responses"])
+    return {
+        "Compliant": "Compliant",
+        "Compliant, improvement required": "Improvement required",
+        "Non-conformance, BAR 1 question failed": "Non-conformant · BAR 1",
+        "Non-conformance, BAR 2 question failed": "Non-conformant · BAR 2",
+    }.get(result, "Not rated")
+
+
+def render_performance(rows, findings):
+    status = Counter(action_status(response) for _, response, _ in findings)
+    today = date.today().isoformat()
+    overdue = sum(
+        action_status(response) == "Open"
+        and bool(response.get("action_due_date")) and response["action_due_date"] < today
+        for _, response, _ in findings
+    )
+    st.subheader("Action status")
+    for index, (column, (label, value)) in enumerate(zip(st.columns(4), (
+        ("Open", status["Open"]), ("Closed with evidence", status["Closed"]),
+        ("Overdue open", overdue), ("Status unrecorded", status["Status unrecorded"]),
+    )), 1):
+        column.container(key=f"lead_action_{index}").metric(label, value)
+    if status["Status unrecorded"]:
+        st.caption("Session submissions capture actions at audit submission. Follow-up status and closure evidence are unavailable for these actions.")
+    if status["No action recorded"]:
+        st.caption(f'{status["No action recorded"]} findings have no action recorded.')
+
+    role_tab, ratings_tab = st.tabs(["Audit compliance by role", "Tier 2 and 3 audit ratings"])
+    with role_tab:
+        roles = defaultdict(Counter)
+        for audit in rows:
+            role = (audit["metadata"].get("auditor_role") or "").strip() or "Role unrecorded"
+            roles[role][audit_rating(audit)] += 1
+        role_rows = []
+        for role, counts in sorted(roles.items()):
+            total = counts.total()
+            rated = total - counts["Not rated"]
+            compliant = counts["Compliant"] + counts["Improvement required"]
+            role_rows.append({
+                "Auditor role": role, "Rated audits": rated, "Compliance": rate(compliant, rated),
+                "Compliant": counts["Compliant"], "Improvement required": counts["Improvement required"],
+                "Non-conformant": rated - compliant, "Not rated": counts["Not rated"],
+            })
+        st.dataframe(role_rows, hide_index=True)
+        st.caption("Whole-audit compliance includes BAR 3-only findings. BAR 1 or BAR 2 failures make the audit non-conformant. Unrated audits are excluded from the percentage.")
+    with ratings_tab:
+        reviews = [audit for audit in rows if audit["metadata"]["assurance_tier"] in (2, 3)]
+        if not reviews:
+            st.info("No Tier 2 or Tier 3 reviews in this selection.")
+            return
+        table = []
+        for audit in sorted(reviews, key=lambda row: row["audit_date"], reverse=True):
+            counts, _, _ = measure([audit])
+            table.append({
+                "Tier": audit["metadata"]["assurance_tier"], "Review": audit["form_name"],
+                "Site": audit["site"], "Audit": audit["audit_id"],
+                "Rating": audit_rating(audit), "Scored checks": counts["checks"],
+                "BAR 1": counts["BAR 1"], "BAR 2": counts["BAR 2"], "BAR 3": counts["BAR 3"],
+            })
+        st.dataframe(table, hide_index=True)
+
+
 def render_operational_dashboard(banner, audits):
     with st.container(key="verify_leadership"):
         st.markdown(DASHBOARD_STYLE, unsafe_allow_html=True)
@@ -308,6 +411,7 @@ def render_leadership_content(banner, audits):
     action.caption(f'{counts["actions"]} / {counts["No"]} findings with action, owner and due date')
 
     render_tier_summary(rows)
+    render_performance(rows, findings)
 
     if source == "Illustrative demo":
         render_case_walkthrough(rows)
@@ -339,6 +443,7 @@ def render_leadership_content(banner, audits):
             "Audits with this failure": len(repeats.get(key, ())) or 1,
             "Immediate response": response.get("immediate_action"), "Action": response.get("smart_action"),
             "Owner": response.get("action_owner"), "Due date": response.get("action_due_date"),
+            "Action status": action_status(response), "Closure evidence": response.get("closure_evidence"),
         } for audit, response, key in ranked], hide_index=True)
 
     decisions = [audit for audit in rows if audit["metadata"]["assurance_tier"] == 3 and audit["metadata"].get("decision")]
