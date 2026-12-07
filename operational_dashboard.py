@@ -36,11 +36,18 @@ def example_audits():
         metadata = {"assurance_tier": form["tier"], "template_id": template, "question_version": CATALOGUE["version"]}
         if form["tier"] == 3:
             metadata.update(
-                decision=("Increase sampling of isolation verification" if site == "Demo Alpha"
+                decision=("Commission a cross-shift recheck of isolation verification" if site == "Demo Alpha"
                           else "Maintain the assurance schedule and widen the sample next month"),
                 decision_owner="Demo Asset Lead", decision_review_date="2026-11-20",
-                success_measure="Record follow-up checks and compare results at the next review",
+                success_measure=(
+                    "Sample 10 isolation records across shifts within 30 days. Report whether every sample has traceable proof of verification."
+                    if site == "Demo Alpha" else "Record follow-up checks and compare results at the next review"
+                ),
             )
+        if site == "Demo Alpha" and form["tier"] == 2:
+            metadata["linked_records"] = "EXAMPLE-01, EXAMPLE-02"
+        if site == "Demo Alpha" and form["tier"] == 3:
+            metadata["linked_records"] = "EXAMPLE-03"
         yield {
             "audit_id": f"EXAMPLE-{index:02}", "site": site, "audit_date": audit_date,
             "form_name": form["title"], "metadata": metadata, "responses": responses,
@@ -87,6 +94,25 @@ def measure(audits):
 
 def rate(numerator, denominator):
     return f"{numerator / denominator:.0%}" if denominator else "—"
+
+
+def render_case_walkthrough(rows):
+    records = {row["audit_id"]: row for row in rows}
+    if not {"EXAMPLE-01", "EXAMPLE-02", "EXAMPLE-03", "EXAMPLE-04"}.issubset(records):
+        return
+
+    decision = records["EXAMPLE-04"]["metadata"]
+    with st.expander("Walkthrough · From an isolation finding to a leadership decision", expanded=True):
+        frontline, operational, strategic = st.columns(3)
+        frontline.markdown("**Tier 1 · Detect the repeat**")
+        frontline.write("Two frontline checks at Demo Alpha flagged the same BAR 1 isolation verification question.")
+        frontline.caption("EXAMPLE-01 and EXAMPLE-02")
+        operational.markdown("**Tier 2 · Test for a wider issue**")
+        operational.write("The barrier sampling review links both findings and records a further gap against the performance standard.")
+        operational.caption("EXAMPLE-03 · Linked frontline checks")
+        strategic.markdown("**Tier 3 · Decide how to test improvement**")
+        strategic.write(decision["decision"] + ". " + decision["success_measure"])
+        strategic.caption("EXAMPLE-04 · Accountable owner: " + decision["decision_owner"])
 
 
 def render_operational_dashboard(banner, audits):
@@ -143,6 +169,9 @@ def render_operational_dashboard(banner, audits):
     action.metric("Findings with assigned actions", rate(counts["actions"], counts["No"]))
     action.caption(f'{counts["actions"]} / {counts["No"]} findings with action, owner and due date')
 
+    if source == "Illustrative demo":
+        render_case_walkthrough(rows)
+
     st.subheader("Evidence by assurance tier")
     summary = []
     for tier, (name, _) in TIERS.items():
@@ -178,6 +207,7 @@ def render_operational_dashboard(banner, audits):
         today = date.today().isoformat()
         st.dataframe([{
             "Site": audit["site"], "Review": audit["audit_id"], "Decision": meta["decision"],
+            "Linked evidence": meta.get("linked_records"),
             "Owner": meta.get("decision_owner"), "Review date": meta.get("decision_review_date"),
             "Review timing": "Date passed" if meta.get("decision_review_date") and meta["decision_review_date"] < today else "—",
             "Success measure": meta.get("success_measure"),
