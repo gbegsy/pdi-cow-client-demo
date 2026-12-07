@@ -1,6 +1,7 @@
-"""Assurance KPIs for the three-tier PDi VERIFY catalogue."""
+"""Leadership reporting for the three-tier PDi VERIFY catalogue."""
 
-from collections import Counter
+from collections import Counter, defaultdict
+from datetime import date
 
 import streamlit as st
 
@@ -8,90 +9,177 @@ from operational_assurance import CATALOGUE, TIERS
 
 
 def example_audits():
-    """A fictional dataset for the dashboard, independent of submitted audits."""
-    examples = []
-    for tier in TIERS:
-        templates = [form for form in CATALOGUE["templates"] if form["tier"] == tier][:2]
-        for index, form in enumerate(templates):
-            responses = [
-                {"response": "Yes", "bar_rating": bar, "smart_action": ""}
-                for _, _, bar in form["questions"]
-            ]
-            if index == 0:
-                finding = next((row for row in responses if row["bar_rating"] == "BAR 1"), responses[0])
-                finding.update(response="No", smart_action="Verify the control and record the result.")
-            examples.append({
-                "site": ("Demo Alpha", "Demo Bravo")[index],
-                "metadata": {"assurance_tier": tier, "decision": "Review barrier evidence" if tier == 3 else ""},
-                "responses": responses,
-            })
-    return examples
+    """Fictional scenarios, kept outside the submission register."""
+    forms = {form["id"]: form for form in CATALOGUE["templates"]}
+    scenarios = [
+        ("Demo Alpha", "T1-07", "2026-10-08", True),
+        ("Demo Alpha", "T1-07", "2026-10-16", True),
+        ("Demo Alpha", "T2-10", "2026-10-21", True),
+        ("Demo Alpha", "T3-02", "2026-10-27", False),
+        ("Demo Bravo", "T1-01", "2026-10-12", False),
+        ("Demo Bravo", "T2-01", "2026-10-19", False),
+        ("Demo Bravo", "T3-01", "2026-10-26", False),
+    ]
+    for index, (site, template, audit_date, failed) in enumerate(scenarios, 1):
+        form = forms[template]
+        responses = [
+            {"item": ref, "question": question, "response": "Yes", "bar_rating": bar}
+            for ref, question, bar in form["questions"]
+        ]
+        if failed:
+            finding = next(row for row in responses if row["bar_rating"] == "BAR 1")
+            finding.update(
+                response="No", comments_evidence="Required verification could not be demonstrated in the fictional sample.",
+                action_owner="Demo Operations Lead", action_due_date="2026-11-05",
+                smart_action="Check the control with the responsible team and repeat the verification.",
+            )
+        metadata = {"assurance_tier": form["tier"], "template_id": template, "question_version": CATALOGUE["version"]}
+        if form["tier"] == 3:
+            metadata.update(
+                decision=("Increase sampling of isolation verification" if site == "Demo Alpha"
+                          else "Maintain the assurance schedule and widen the sample next month"),
+                decision_owner="Demo Asset Lead", decision_review_date="2026-11-20",
+                success_measure="Record follow-up checks and compare results at the next review",
+            )
+        yield {
+            "audit_id": f"EXAMPLE-{index:02}", "site": site, "audit_date": audit_date,
+            "form_name": form["title"], "metadata": metadata, "responses": responses,
+        }
 
 
 def measure(audits):
     counts = Counter(audits=len(audits))
+    templates, scored_audits = set(), set()
+    findings, repeats = [], defaultdict(set)
     for audit in audits:
-        counts["decisions"] += bool(audit["metadata"].get("decision", "").strip())
+        metadata = audit["metadata"]
+        audit_id = audit["audit_id"]
         for response in audit["responses"]:
             answer = response.get("response")
-            if answer in ("Yes", "No"):
-                counts["applicable"] += 1
-            if answer == "Yes":
-                counts["yes"] += 1
-            elif answer == "No":
-                counts[response.get("bar_rating")] += 1
-                counts["actions"] += bool(response.get("smart_action", "").strip())
-    return counts
+            bar = response.get("bar_rating")
+            if answer == "N/A":
+                counts["N/A"] += 1
+            if answer not in ("Yes", "No"):
+                continue
+            counts["checks"] += 1
+            counts["critical_checks"] += bar == "BAR 1"
+            counts[answer] += 1
+            templates.add(metadata["template_id"])
+            scored_audits.add(audit_id)
+            if answer == "No":
+                counts[bar] += 1
+                key = (metadata["template_id"], metadata.get("question_version"), response.get("item"))
+                if key[-1]:
+                    repeats[key].add(audit_id)
+                action_complete = all(
+                    str(response.get(field) or "").strip()
+                    for field in ("smart_action", "action_owner", "action_due_date")
+                )
+                counts["actions"] += action_complete
+                findings.append((audit, response, key))
+    counts["templates"] = len(templates)
+    counts["scored_audits"] = len(scored_audits)
+    counts["critical_audits"] = len({
+        audit["audit_id"] for audit, response, _ in findings if response.get("bar_rating") == "BAR 1"
+    })
+    return counts, findings, repeats
 
 
-def conformance(counts):
-    return f'{counts["yes"] / counts["applicable"]:.0%}' if counts["applicable"] else "—"
+def rate(numerator, denominator):
+    return f"{numerator / denominator:.0%}" if denominator else "—"
 
 
 def render_operational_dashboard(banner, audits):
-    banner("Operational Assurance", "Assurance performance across all three tiers")
+    banner("Operational Assurance", "Leadership review")
     submitted = [
         audit for audit in audits
         if audit["metadata"].get("template_id") and audit["metadata"].get("assurance_tier") in TIERS
     ]
-    left, right = st.columns(2)
+    left, middle, right = st.columns(3)
     source = left.selectbox(
         "Data source", ["Illustrative demo", "This session's submissions"],
         index=1 if submitted else 0, key="oa-dashboard-source",
     )
-    rows = example_audits() if source == "Illustrative demo" else submitted
+    rows = list(example_audits()) if source == "Illustrative demo" else submitted
     sites = sorted({audit["site"] for audit in rows})
-    site = right.selectbox("Site / installation", [None, *sites],
-                           format_func=lambda name: name or "All sites")
+    site = middle.selectbox("Site / installation", [None, *sites],
+                            format_func=lambda name: name or "All sites")
     rows = [audit for audit in rows if site is None or audit["site"] == site]
+    months = sorted({a["audit_date"][:7] for a in rows if a.get("audit_date")}, reverse=True)
+    month = right.selectbox("Audit month", [None, *months], format_func=lambda value: value or "All dates")
+    rows = [audit for audit in rows if not month or audit["audit_date"].startswith(month)]
     if source == "Illustrative demo":
-        st.caption("Fictional examples showing how the KPIs work.")
-    elif not rows:
-        st.info("Submit an Assurance Template in this session to see its results here.")
+        st.caption("Fictional cases for demonstration.")
+    if not rows:
+        st.info("No assurance records for this selection.")
+        return
 
-    counts = measure(rows)
-    volume, quality, critical, action = st.columns(4)
-    volume.metric("Audits and reviews", counts["audits"])
-    quality.metric("Question conformance", conformance(counts))
-    quality.caption(f'{counts["yes"]} Yes / {counts["applicable"]} Yes or No answers')
-    critical.metric("BAR 1 findings", counts["BAR 1"])
-    critical.caption("Critical control failures recorded")
-    action.metric("Actions raised", counts["actions"])
-    action.caption("Actions recorded on No responses")
+    counts, findings, repeats = measure(rows)
+    repeat_count = sum(len(ids) > 1 for ids in repeats.values())
+    st.subheader("Leadership priorities")
+    if counts["BAR 1"]:
+        st.error(f'{counts["BAR 1"]} critical findings across {counts["critical_audits"]} audits. '
+                 'Confirm the current control status and review the immediate response with the accountable team.')
+    elif not counts["checks"]:
+        st.warning("No applicable checks were scored in this selection.")
+    else:
+        st.info(f'No BAR 1 failures were recorded in {counts["scored_audits"]} scored audits. '
+                f'The evidence covers {counts["templates"]} of {len(CATALOGUE["templates"])} catalogue templates.')
+    if repeat_count:
+        st.warning(f"{repeat_count} checks failed in more than one audit. Review common causes and resample after action.")
+    missing_tiers = [name for tier, (name, _) in TIERS.items()
+                     if not any(a["metadata"]["assurance_tier"] == tier and
+                                any(r.get("response") in ("Yes", "No") for r in a["responses"]) for a in rows)]
+    if missing_tiers:
+        st.caption("Tiers without scored evidence · " + ", ".join(missing_tiers))
 
-    st.subheader("Results by assurance tier")
+    coverage, critical, recurrence, action = st.columns(4)
+    coverage.metric("Templates sampled", f'{counts["templates"]} / {len(CATALOGUE["templates"])}')
+    coverage.caption(f'{counts["audits"]} records · {counts["scored_audits"]} with scored evidence')
+    critical.metric("Critical findings · BAR 1", counts["BAR 1"])
+    critical.caption(f'{counts["critical_checks"]} BAR 1 checks scored')
+    recurrence.metric("Repeated failed checks", repeat_count)
+    recurrence.caption("Same template, version and question in at least two audits")
+    action.metric("Findings with assigned actions", rate(counts["actions"], counts["No"]))
+    action.caption(f'{counts["actions"]} / {counts["No"]} findings with action, owner and due date')
+
+    st.subheader("Evidence by assurance tier")
     summary = []
     for tier, (name, _) in TIERS.items():
-        subset = measure([audit for audit in rows if audit["metadata"]["assurance_tier"] == tier])
+        tier_rows = [audit for audit in rows if audit["metadata"]["assurance_tier"] == tier]
+        subset, _, _ = measure(tier_rows)
         summary.append({
             "Assurance tier": f"{tier} · {name}",
-            "Audits / reviews": subset["audits"],
-            "Conformance": conformance(subset),
-            "BAR 1": subset["BAR 1"],
-            "BAR 2": subset["BAR 2"],
-            "BAR 3": subset["BAR 3"],
-            "Actions raised": subset["actions"],
-            "Decisions recorded": str(subset["decisions"]) if tier == 3 else "—",
+            "Audits / reviews": subset["audits"], "Templates sampled": f'{subset["templates"]} / 10',
+            "Scored checks": subset["checks"], "N/A": subset["N/A"],
+            "Conformance": rate(subset["Yes"], subset["checks"]),
+            "BAR 1": subset["BAR 1"], "BAR 2": subset["BAR 2"], "BAR 3": subset["BAR 3"],
         })
     st.dataframe(summary, hide_index=True)
-    st.caption("Conformance excludes N/A. Findings are counted per question. Actions raised measures actions recorded at submission.")
+    st.caption("Conformance is Yes divided by Yes plus No. Template coverage describes the catalogue sample. Planned assurance and action closure require their own records.")
+
+    if findings:
+        st.subheader("Findings to follow up")
+        ranked = sorted(findings, key=lambda item: (
+            {"BAR 1": 1, "BAR 2": 2, "BAR 3": 3}.get(item[1].get("bar_rating"), 4),
+            -len(repeats.get(item[2], ())), item[1].get("action_due_date") or "9999-12-31",
+        ))
+        st.dataframe([{
+            "BAR": response.get("bar_rating"), "Site": audit["site"], "Audit": audit["audit_id"],
+            "Check": response.get("question"), "Evidence": response.get("comments_evidence"),
+            "Audits with this failure": len(repeats.get(key, ())) or 1,
+            "Immediate response": response.get("immediate_action"), "Action": response.get("smart_action"),
+            "Owner": response.get("action_owner"), "Due date": response.get("action_due_date"),
+        } for audit, response, key in ranked], hide_index=True)
+
+    decisions = [audit for audit in rows if audit["metadata"]["assurance_tier"] == 3 and audit["metadata"].get("decision")]
+    if decisions:
+        st.subheader("Strategic decisions")
+        today = date.today().isoformat()
+        st.dataframe([{
+            "Site": audit["site"], "Review": audit["audit_id"], "Decision": meta["decision"],
+            "Owner": meta.get("decision_owner"), "Review date": meta.get("decision_review_date"),
+            "Review timing": "Date passed" if meta.get("decision_review_date") and meta["decision_review_date"] < today else "—",
+            "Success measure": meta.get("success_measure"),
+        } for audit in decisions for meta in [audit["metadata"]]], hide_index=True)
+        st.caption("Review timing reflects the recorded date. Completion status is unavailable.")
