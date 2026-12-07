@@ -35,13 +35,27 @@ def example_audits():
             {"item": ref, "question": question, "response": "Yes", "bar_rating": bar}
             for ref, question, bar in form["questions"]
         ]
+        evidence = {
+            1: ("T1-07-Q02", "ISO-A17, day shift: the certificate was available, but the proof-of-isolation record could not be located."),
+            2: ("T1-07-Q02", "ISO-A24, night shift: the proof record could not be matched to the isolation certificate."),
+            3: ("T2-10-Q02", "Two of six sampled records lacked traceable proof. Both exceptions match the day and night shift findings."),
+            11: ("T2-09-Q03", "Nine of ten follow-up records had traceable proof. ISO-A42 remained unverified, so the ten-of-ten criterion was not met."),
+        }
         if failed_bar:
-            finding = next(row for row in responses if row["bar_rating"] == f"BAR {int(failed_bar)}")
+            matching_ref, detail = evidence.get(index, (None, "Required verification could not be demonstrated in the fictional sample."))
+            finding = next(row for row in responses if (
+                row["item"] == matching_ref if matching_ref else row["bar_rating"] == f"BAR {int(failed_bar)}"
+            ))
             finding.update(
-                response="No", comments_evidence="Required verification could not be demonstrated in the fictional sample.",
+                response="No", comments_evidence=detail,
                 action_owner="Demo Operations Lead", action_due_date="2026-11-05" if index <= 7 else "2026-12-11",
                 smart_action="Check the control with the responsible team and repeat the verification.",
             )
+            if index in (1, 2):
+                finding["immediate_action"] = "Work paused in the exercise and the issue referred to the site controller."
+            if index == 11:
+                finding.update(smart_action="Keep the action open and commission a targeted resample.",
+                               action_owner="Demo Asset Lead", action_due_date="2026-12-11")
         metadata = {"assurance_tier": form["tier"], "template_id": template, "question_version": CATALOGUE["version"]}
         if index in (4, 7):
             metadata.update(
@@ -70,6 +84,8 @@ def example_audits():
             metadata["linked_records"] = "EXAMPLE-01, EXAMPLE-02"
         if index == 4:
             metadata["linked_records"] = "EXAMPLE-03"
+        if index == 11:
+            metadata["linked_records"] = "EXAMPLE-04, EXAMPLE-09"
         yield {
             "audit_id": f"EXAMPLE-{index:02}", "site": site, "audit_date": audit_date,
             "form_name": form["title"], "metadata": metadata, "responses": responses,
@@ -127,10 +143,10 @@ def render_case_walkthrough(rows):
     with st.expander("Walkthrough · From an isolation finding to a leadership decision", expanded=True):
         frontline, operational, strategic = st.columns(3)
         frontline.markdown("**Tier 1 · Detect the repeat**")
-        frontline.write("Two frontline checks at Demo Alpha flagged the same BAR 1 isolation verification question.")
+        frontline.write("Two frontline checks at Demo Alpha found that proof of isolation could not be traced to the certificate. The cases occurred on day and night shifts.")
         frontline.caption("EXAMPLE-01 and EXAMPLE-02")
         operational.markdown("**Tier 2 · Test for a wider issue**")
-        operational.write("The barrier sampling review links both findings and records a further gap against the performance standard.")
+        operational.write("In the Tier 2 sample, 4 of 6 isolation records had traceable proof. The two exceptions match the frontline findings.")
         operational.caption("EXAMPLE-03 · Linked frontline checks")
         strategic.markdown("**Tier 3 · Decide how to test improvement**")
         strategic.write(decision["decision"] + ". " + decision["success_measure"])
@@ -198,7 +214,12 @@ def render_operational_dashboard(banner, audits):
         st.info(f'No BAR 1 failures were recorded in {counts["scored_audits"]} scored audits. '
                 f'The evidence covers {counts["templates"]} of {len(CATALOGUE["templates"])} catalogue templates.')
     if repeat_count:
-        st.warning(f"{repeat_count} checks failed in more than one audit. Review common causes and resample after action.")
+        subject = "1 check" if repeat_count == 1 else f"{repeat_count} checks"
+        st.warning(f"{subject} failed in more than one audit. Review common causes and resample after action.")
+    if source == "Illustrative demo" and any(a["audit_id"] == "EXAMPLE-11" for a in rows):
+        st.warning("Demo Alpha follow-up: 9 of 10 isolation records had traceable proof. "
+                   "The October decision required 10 of 10. Keep the action open and resample. "
+                   "Demo Asset Lead · due 11 December · EXAMPLE-11.")
     missing_tiers = [name for tier, (name, _) in TIERS.items()
                      if not any(a["metadata"]["assurance_tier"] == tier and
                                 any(r.get("response") in ("Yes", "No") for r in a["responses"]) for a in rows)]
