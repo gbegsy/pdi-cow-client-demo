@@ -19,22 +19,31 @@ def example_audits():
         ("Demo Bravo", "T1-01", "2026-10-12", False),
         ("Demo Bravo", "T2-01", "2026-10-19", False),
         ("Demo Bravo", "T3-01", "2026-10-26", False),
+        ("Demo Alpha", "T1-20", "2026-11-03", 2),
+        ("Demo Alpha", "T1-07", "2026-11-07", 0),
+        ("Demo Alpha", "T2-03", "2026-11-10", 2),
+        ("Demo Alpha", "T2-09", "2026-11-16", 2),
+        ("Demo Alpha", "T3-08", "2026-11-25", 0),
+        ("Demo Bravo", "T1-23", "2026-11-06", 0),
+        ("Demo Bravo", "T1-04", "2026-11-11", 3),
+        ("Demo Bravo", "T2-04", "2026-11-18", 2),
+        ("Demo Bravo", "T3-09", "2026-11-26", 0),
     ]
-    for index, (site, template, audit_date, failed) in enumerate(scenarios, 1):
+    for index, (site, template, audit_date, failed_bar) in enumerate(scenarios, 1):
         form = forms[template]
         responses = [
             {"item": ref, "question": question, "response": "Yes", "bar_rating": bar}
             for ref, question, bar in form["questions"]
         ]
-        if failed:
-            finding = next(row for row in responses if row["bar_rating"] == "BAR 1")
+        if failed_bar:
+            finding = next(row for row in responses if row["bar_rating"] == f"BAR {int(failed_bar)}")
             finding.update(
                 response="No", comments_evidence="Required verification could not be demonstrated in the fictional sample.",
-                action_owner="Demo Operations Lead", action_due_date="2026-11-05",
+                action_owner="Demo Operations Lead", action_due_date="2026-11-05" if index <= 7 else "2026-12-11",
                 smart_action="Check the control with the responsible team and repeat the verification.",
             )
         metadata = {"assurance_tier": form["tier"], "template_id": template, "question_version": CATALOGUE["version"]}
-        if form["tier"] == 3:
+        if index in (4, 7):
             metadata.update(
                 decision=("Commission a cross-shift recheck of isolation verification" if site == "Demo Alpha"
                           else "Maintain the assurance schedule and widen the sample next month"),
@@ -44,9 +53,22 @@ def example_audits():
                     if site == "Demo Alpha" else "Record follow-up checks and compare results at the next review"
                 ),
             )
-        if site == "Demo Alpha" and form["tier"] == 2:
+        if template == "T3-08":
+            metadata.update(
+                decision="Test the offshore-to-shore escalation route in the next exercise",
+                decision_owner="Demo Emergency Response Lead", decision_review_date="2026-12-18",
+                success_measure="Record the time to establish contact and capture any missed handover information",
+            )
+        if template == "T3-09":
+            metadata.update(
+                decision="Review the next environmental monitoring sample against the applicable permit conditions",
+                decision_owner="Demo Environmental Lead", decision_review_date="2026-12-18",
+                success_measure="Trace each sampled result to the relevant condition and monitoring record",
+                linked_records="EXAMPLE-13",
+            )
+        if index == 3:
             metadata["linked_records"] = "EXAMPLE-01, EXAMPLE-02"
-        if site == "Demo Alpha" and form["tier"] == 3:
+        if index == 4:
             metadata["linked_records"] = "EXAMPLE-03"
         yield {
             "audit_id": f"EXAMPLE-{index:02}", "site": site, "audit_date": audit_date,
@@ -115,6 +137,30 @@ def render_case_walkthrough(rows):
         strategic.caption("EXAMPLE-04 · Accountable owner: " + decision["decision_owner"])
 
 
+def render_tier_summary(rows):
+    st.subheader("Leadership summary by tier")
+    for column, (tier, (name, _)) in zip(st.columns(3), TIERS.items()):
+        audits = [audit for audit in rows if audit["metadata"]["assurance_tier"] == tier]
+        counts, findings, repeats = measure(audits)
+        column.markdown(f"**Tier {tier} · {name}**")
+        if not counts["checks"]:
+            column.write(f'{counts["audits"]} records with no scored checks.' if audits else
+                         "No evidence in this selection.")
+        else:
+            column.write(f'{counts["scored_audits"]} scored records across {counts["templates"]} templates. '
+                         f'{counts["BAR 1"]} BAR 1 and {counts["BAR 2"]} BAR 2 findings.')
+        if findings:
+            audit, finding, _ = min(findings, key=lambda item: (
+                item[1].get("bar_rating") or "Unknown", -len(repeats.get(item[2], ())),
+            ))
+            column.caption(f'{finding.get("bar_rating")} priority · {audit["site"]} · {audit["form_name"]}')
+        if tier == 3 and audits:
+            decisions = [audit for audit in audits if audit["metadata"].get("decision")]
+            passed = sum(0 < len(due) and due < date.today().isoformat()
+                         for audit in decisions for due in [audit["metadata"].get("decision_review_date") or ""])
+            column.write(f"{len(decisions)} leadership decisions recorded. {passed} recorded review dates have passed.")
+
+
 def render_operational_dashboard(banner, audits):
     banner("Operational Assurance", "Leadership review")
     submitted = [
@@ -158,6 +204,8 @@ def render_operational_dashboard(banner, audits):
                                 any(r.get("response") in ("Yes", "No") for r in a["responses"]) for a in rows)]
     if missing_tiers:
         st.caption("Tiers without scored evidence · " + ", ".join(missing_tiers))
+
+    render_tier_summary(rows)
 
     coverage, critical, recurrence, action = st.columns(4)
     coverage.metric("Templates sampled", f'{counts["templates"]} / {len(CATALOGUE["templates"])}')
