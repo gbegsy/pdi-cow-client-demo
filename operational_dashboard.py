@@ -89,6 +89,18 @@ body:has(.st-key-verify_leadership) [data-testid="stSidebar"] button { color: #e
 }
 .st-key-verify_leadership [data-testid="stExpander"] summary { background: #eef6f7; }
 .st-key-verify_leadership [data-testid="stCaptionContainer"] { color: var(--verify-muted); }
+@media (min-width: 1000px) {
+    .st-key-verify_leadership [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-lead_kpi_"]),
+    .st-key-verify_leadership [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-lead_action_"]) {
+        flex-wrap: nowrap;
+        align-items: stretch;
+    }
+    .st-key-verify_leadership [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-lead_kpi_"]) > [data-testid="stColumn"],
+    .st-key-verify_leadership [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-lead_action_"]) > [data-testid="stColumn"] {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
 </style>
 """
 
@@ -429,6 +441,19 @@ def render_leadership_content(audits):
 
     counts, findings, repeats = measure(rows)
     repeat_count = sum(len(ids) > 1 for ids in repeats.values())
+    coverage, critical, recurrence, action = [
+        column.container(border=True, key=f"lead_kpi_{index}")
+        for index, column in enumerate(st.columns(4), 1)
+    ]
+    coverage.metric("Templates sampled", f'{counts["templates"]} / {len(CATALOGUE["templates"])}')
+    coverage.caption(f'{counts["audits"]} records · {counts["scored_audits"]} with scored evidence')
+    critical.metric("Critical findings · BAR 1", counts["BAR 1"])
+    critical.caption(f'{counts["critical_checks"]} BAR 1 checks scored')
+    recurrence.metric("Repeated failed checks", repeat_count)
+    recurrence.caption("Same template, version and question in at least two audits")
+    action.metric("Findings with assigned actions", rate(counts["actions"], counts["No"]))
+    action.caption(f'{counts["actions"]} / {counts["No"]} findings with action, owner and due date')
+
     st.subheader("Leadership priorities")
     if counts["BAR 1"]:
         st.error(f'{counts["BAR 1"]} critical findings across {counts["critical_audits"]} audits. '
@@ -450,19 +475,6 @@ def render_leadership_content(audits):
                                 any(r.get("response") in ("Yes", "No") for r in a["responses"]) for a in rows)]
     if missing_tiers:
         st.caption("Tiers without scored evidence · " + ", ".join(missing_tiers))
-
-    coverage, critical, recurrence, action = [
-        column.container(border=True, key=f"lead_kpi_{index}")
-        for index, column in enumerate(st.columns(4), 1)
-    ]
-    coverage.metric("Templates sampled", f'{counts["templates"]} / {len(CATALOGUE["templates"])}')
-    coverage.caption(f'{counts["audits"]} records · {counts["scored_audits"]} with scored evidence')
-    critical.metric("Critical findings · BAR 1", counts["BAR 1"])
-    critical.caption(f'{counts["critical_checks"]} BAR 1 checks scored')
-    recurrence.metric("Repeated failed checks", repeat_count)
-    recurrence.caption("Same template, version and question in at least two audits")
-    action.metric("Findings with assigned actions", rate(counts["actions"], counts["No"]))
-    action.caption(f'{counts["actions"]} / {counts["No"]} findings with action, owner and due date')
 
     render_performance(rows, findings)
     render_leadership_themes(findings)
