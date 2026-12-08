@@ -16,18 +16,34 @@ DASHBOARD_STYLE = """
     --verify-line: #d7e2eb;
     --verify-teal: #0c746b;
 }
-.st-key-verify_leadership .oa-banner {
-    background: linear-gradient(115deg, #132d48 10%, #124e60 100%);
-    border: 1px solid #214961;
-    border-radius: 18px;
-    box-shadow: 0 10px 24px #102e431a;
-    min-height: 110px;
-    text-align: left;
-    justify-content: flex-start;
-    padding: 12px 26px;
+body:has(.st-key-verify_leadership) [data-testid="stSidebar"] {
+    background: #122c42;
+    border-right: 1px solid #26475e;
 }
-.st-key-verify_leadership .oa-banner strong { border-right: 1px solid #ffffff45; }
-.st-key-verify_leadership .oa-banner .oa-title { color: #ffffff; }
+body:has(.st-key-verify_leadership) [data-testid="stSidebar"] :is(h3,p,summary,svg) {
+    color: #e9f3f8 !important;
+}
+body:has(.st-key-verify_leadership) [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+    background: #24475f !important;
+    border-color: #416c83 !important;
+}
+body:has(.st-key-verify_leadership) [data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background: #1a3a52 !important;
+}
+body:has(.st-key-verify_leadership) [data-testid="stSidebar"] button { color: #e9f3f8; }
+.st-key-verify_leadership .verify-overview h1 {
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    color: var(--verify-ink);
+    letter-spacing: -.035em;
+    padding: 0;
+    margin: 0 0 .35rem;
+}
+.st-key-verify_leadership .verify-overview p { color: var(--verify-muted); margin: 0; }
+.st-key-verify_leadership .st-key-lead_status,
+.st-key-verify_leadership [class*="st-key-lead_theme_"] {
+    background: #fff;
+    border-radius: 13px;
+}
 .st-key-verify_leadership h3 { color: var(--verify-ink); letter-spacing: -.02em; }
 .st-key-verify_leadership [data-testid="stVerticalBlockBorderWrapper"],
 .st-key-verify_leadership [data-testid="stVerticalBlock"][border="true"],
@@ -73,10 +89,6 @@ DASHBOARD_STYLE = """
 }
 .st-key-verify_leadership [data-testid="stExpander"] summary { background: #eef6f7; }
 .st-key-verify_leadership [data-testid="stCaptionContainer"] { color: var(--verify-muted); }
-@media (max-width: 680px) {
-    .st-key-verify_leadership .oa-banner { flex-wrap: wrap; gap: 0; padding: 12px 18px; }
-    .st-key-verify_leadership .oa-banner strong { border-right: 0; }
-}
 </style>
 """
 
@@ -295,16 +307,23 @@ def render_performance(rows, findings):
         and bool(response.get("action_due_date")) and response["action_due_date"] < today
         for _, response, _ in findings
     )
-    st.subheader("Action status")
-    for index, (column, (label, value)) in enumerate(zip(st.columns(4), (
+    panel = st.container(border=True, key="lead_status")
+    panel.subheader("Finding status and criticality")
+    for index, (column, (label, value)) in enumerate(zip(panel.columns(4), (
         ("Open", status["Open"]), ("Closed with evidence", status["Closed"]),
         ("Overdue open", overdue), ("Status unrecorded", status["Status unrecorded"]),
     )), 1):
         column.container(key=f"lead_action_{index}").metric(label, value)
+    open_bars = Counter(response.get("bar_rating") for _, response, _ in findings
+                        if action_status(response) == "Open")
+    panel.markdown("**Open findings by BAR**")
+    pills = panel.columns(3)
+    for column, bar in zip(pills, ("BAR 1", "BAR 2", "BAR 3")):
+        column.markdown(f"**{open_bars[bar]}** · {bar}")
     if status["Status unrecorded"]:
-        st.caption("Session submissions capture actions at audit submission. Follow-up status and closure evidence are unavailable for these actions.")
+        panel.caption("Session submissions capture actions at audit submission. Follow-up status and closure evidence are unavailable for these actions.")
     if status["No action recorded"]:
-        st.caption(f'{status["No action recorded"]} findings have no action recorded.')
+        panel.caption(f'{status["No action recorded"]} findings have no action recorded.')
 
     role_tab, ratings_tab = st.tabs(["Audit compliance by role", "Tier 2 and 3 audit ratings"])
     with role_tab:
@@ -341,14 +360,49 @@ def render_performance(rows, findings):
         st.dataframe(table, hide_index=True)
 
 
+def render_leadership_themes(findings):
+    themes = {
+        "T1-07": ("Isolation and barrier evidence", "Review the exceptions with the control owner and confirm the next verification sample."),
+        "T2-10": ("Isolation and barrier evidence", "Review the exceptions with the control owner and confirm the next verification sample."),
+        "T1-20": ("Interfaces and contractor controls", "Review the affected interface and confirm who owns the next check."),
+        "T2-03": ("Interfaces and contractor controls", "Review the affected interface and confirm who owns the next check."),
+        "T2-04": ("Interfaces and contractor controls", "Review the affected interface and confirm who owns the next check."),
+        "T2-09": ("Action effectiveness", "Compare the follow-up evidence with the agreed closure criterion."),
+        "T1-04": ("Shift handover", "Review the handover evidence with the outgoing and incoming teams."),
+    }
+    grouped = defaultdict(list)
+    for audit, response, _ in findings:
+        title, focus = themes.get(audit["metadata"]["template_id"], (
+            audit["form_name"], "Review the finding evidence, action owner and next verification step.",
+        ))
+        grouped[(title, focus)].append((audit, response))
+    ranked = sorted(grouped.items(), key=lambda item: (
+        -sum(response.get("bar_rating") == "BAR 1" for _, response in item[1]), -len(item[1]), item[0][0],
+    ))[:3]
+    if not ranked:
+        return
+    st.subheader("Leadership themes and insights")
+    for index, (column, ((title, focus), records)) in enumerate(zip(st.columns(len(ranked)), ranked), 1):
+        card = column.container(border=True, key=f"lead_theme_{index}")
+        card.text(title)
+        critical = sum(response.get("bar_rating") == "BAR 1" for _, response in records)
+        card.caption(f"{len(records)} findings · {critical} BAR 1")
+        card.write(focus)
+        card.caption("Evidence · " + ", ".join(dict.fromkeys(audit["audit_id"] for audit, _ in records)))
+
+
 def render_operational_dashboard(banner, audits):
     with st.container(key="verify_leadership"):
         st.markdown(DASHBOARD_STYLE, unsafe_allow_html=True)
-        render_leadership_content(banner, audits)
+        render_leadership_content(audits)
 
 
-def render_leadership_content(banner, audits):
-    banner("Operational Assurance", "Leadership review")
+def render_leadership_content(audits):
+    st.markdown(
+        '<div class="verify-overview"><h1>Operational assurance overview</h1>'
+        '<p>Review assurance evidence, findings and action close-out across all three tiers.</p></div>',
+        unsafe_allow_html=True,
+    )
     submitted = [
         audit for audit in audits
         if audit["metadata"].get("template_id") and audit["metadata"].get("assurance_tier") in TIERS
@@ -410,8 +464,9 @@ def render_leadership_content(banner, audits):
     action.metric("Findings with assigned actions", rate(counts["actions"], counts["No"]))
     action.caption(f'{counts["actions"]} / {counts["No"]} findings with action, owner and due date')
 
-    render_tier_summary(rows)
     render_performance(rows, findings)
+    render_leadership_themes(findings)
+    render_tier_summary(rows)
 
     if source == "Illustrative demo":
         render_case_walkthrough(rows)
